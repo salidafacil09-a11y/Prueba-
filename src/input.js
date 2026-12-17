@@ -1,0 +1,54 @@
+// Acciones, ajustes guardados y lectura de táctil, mando y teclado
+export const ACTIONS = {
+  light: ['Ataque ligero', 'Encadena hasta 4 cortes'], heavy: ['Ataque fuerte', 'Mantené para cargarlo'], guard: ['Guardia / desvío', 'Justo a tiempo desvía el golpe'], skill: ['Técnica', 'Gasta temple (barra verde azulada)'],
+  dodge: ['Rodar / correr', 'Tocá para rodar, mantené para correr'], roll: ['Solo rodar', 'Rueda apenas lo tocás'], run: ['Solo correr', 'Mientras lo mantenés'], runT: ['Correr (alternar)', 'Un toque activa, otro apaga'],
+  jump: ['Saltar', 'Esquiva las ondas de campana'], use: ['Usar objeto', 'El que tengas elegido'], heal: ['Frasco directo', 'Se cura sin elegirlo antes'], bomb: ['Farolillo directo', 'Lo lanza sin elegirlo antes'],
+  nextItem: ['Cambiar objeto', 'Frasco o farolillo'], nextSkill: ['Cambiar técnica', 'Marea, brasa o contracorriente'], interact: ['Interactuar', 'Campana, farol y golpe crítico'], lock: ['Fijar objetivo', 'Sin objetivo, centra la cámara'],
+  crouch: ['Agacharse', 'Cambia el primer ataque'], grip: ['Cambiar empuñadura', 'Una o dos manos'], gesture: ['Saludo', 'Una reverencia'], pause: ['Menú', 'Pausa el juego']
+};
+export const ICON = { // trazos propios, caja de 24
+  light: 'M5 19 19 5M14 5h5v5M5 15l4 4', heavy: 'M4 20 18 6M12.5 5 19 4l-1 6.5M4 15l5 5M3 9c3-5 8-7 12-6', guard: 'M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.500 7-4.500 7-9V6zM8 12h8', skill: 'M3 16c3-5 6-5 9 0s6 5 9 0M3 10c3-5 6-5 9 0s6 5 9 0',
+  dodge: 'M19 12a7 7 0 1 1-3-5.700M16 2v5h-5', roll: 'M19 12a7 7 0 1 1-3-5.700M16 2v5h-5', run: 'M4 7l5 5-5 5M11 7l5 5-5 5M18 7v10', runT: 'M4 7l5 5-5 5M11 7l5 5-5 5M18 7v10', jump: 'M12 18V5M6 11l6-6 6 6M6 21h12', use: 'M9 3h6M10 3v5l-4 7a4 4 0 0 0 4 6h4a4 4 0 0 0 4-6l-4-7V3M8 15h8', heal: 'M9 3h6M10 3v5l-4 7a4 4 0 0 0 4 6h4a4 4 0 0 0 4-6l-4-7V3M12 12v6M9 15h6', bomb: 'M12 3v3M8 8h8l1 9H7zM6 20h12M12 11v3',
+  nextItem: 'M5 9h12l-3-3M19 15H7l3 3', nextSkill: 'M3 8c3-4 6-4 9 0s6 4 9 0M8 17h9l-3-3', interact: 'M12 4a5 5 0 0 1 5 5c0 5 2 6 2 7H5c0-1 2-2 2-7a5 5 0 0 1 5-5M10 19a2 2 0 0 0 4 0', lock: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 12h.01M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10', crouch: 'M6 8l6 6 6-6M6 14l6 6 6-6', grip: 'M7 4v16M17 4v16M4 9h6M14 9h6M4 15h6M14 15h6', gesture: 'M5 20c0-6 3-9 8-9M13 11c4 0 5-2 5-4M17 4h.01', pause: 'M5 7h14M5 12h14M5 17h14'
+};
+export const svg = k => `<svg viewBox="0 0 24 24"><path d="${ICON[k] || ''}"/></svg>`;
+const T0 = [['light', 84, 64, 21], ['dodge', 93.5, 80, 18], ['heavy', 93.6, 50, 16], ['jump', 83.6, 90, 14.5], ['guard', 74.600, 78, 17], ['skill', 75.600, 51, 14], ['use', 65.500, 90, 14], ['interact', 84.500, 37, 12.500], ['lock', 94, 26, 12.500], ['nextItem', 57.600, 92, 10.500], ['nextSkill', 65.500, 67, 10.500], ['crouch', 29.500, 90, 11], ['grip', 36.500, 91, 10], ['pause', 96.500, 8, 10]];
+const P0 = { b5: 'light', b7: 'heavy', b4: 'guard', b6: 'skill', b1: 'dodge', b0: 'jump', b2: 'use', b3: 'interact', b10: 'crouch', b11: 'lock', b12: 'nextSkill', b13: 'nextItem', b14: 'gesture', b15: 'grip', b9: 'pause', b8: 'pause' };
+const K0 = { 'k:KeyJ': 'light', 'k:KeyK': 'heavy', 'k:KeyL': 'guard', 'k:KeyI': 'skill', 'k:Space': 'dodge', 'k:KeyF': 'jump', 'k:KeyR': 'use', 'k:KeyE': 'interact', 'k:KeyQ': 'lock', 'k:KeyC': 'crouch', 'k:KeyX': 'nextItem', 'k:KeyZ': 'nextSkill', 'k:KeyV': 'grip', 'k:KeyG': 'gesture', 'k:Escape': 'pause', 'k:KeyP': 'pause' };
+let uid = 1; const nid = () => 'b' + Date.now().toString(36) + (uid++);
+export const defTouch = () => ({ btns: T0.map(([act, x, y, s]) => ({ id: nid(), act, x, y, s, o: .62 })), stick: { x: 14, y: 69, s: 37, o: .5, float: true }, dragCam: true, vib: true });
+export const defPad = () => ({ binds: [...Object.entries(P0).map(([b, act]) => ({ id: nid(), btns: [b], act, hold: '' })), { id: nid(), btns: ['b3', 'b5'], act: 'grip', hold: '' }], swap: false, dead: .14, vib: .8, names: 'auto', ax: [0, 1, 2, 3] });
+export const defKeys = () => ({ binds: Object.entries(K0).map(([b, act]) => ({ id: nid(), btns: [b], act, hold: '' })) });
+export const defGen = () => ({ q: 'auto', res: 1, refl: 'auto', fps: false, shake: 1, sx: 1, sy: 1, ix: false, iy: false, vm: .7, vs: .9, autolock: true, dif: 1, subs: true, seen: 0, wins: 0, best: 0 });
+const KEY = 'marea-de-bronce-1';
+export const S = { gen: defGen(), touch: defTouch(), pad: defPad(), keys: defKeys() };
+export function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) for (const k in S) if (d[k]) S[k] = { ...S[k], ...d[k] }; } catch (e) { } }
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+const PSN = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS', 'Panel'], XBN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', '↑', '↓', '←', '→', 'Guía', 'Share'];
+export function btnName(c) { if (c[0] === 'k') return c.slice(2).replace(/^Key|^Digit/, '').replace('Space', 'Espacio').replace('Arrow', 'Flecha ').replace('Escape', 'Esc'); if (c[0] === 'a') return 'Eje ' + c.slice(1, -1) + c.slice(-1); const i = +c.slice(1); let n = S.pad.names; if (n === 'auto') n = /xbox|xinput|045e/i.test(input.padId) ? 'xbox' : 'ps'; return (n === 'xbox' ? XBN : n === 'ps' ? PSN : [])[i] || 'Botón ' + (i + 1); }
+export const comboName = b => b.btns.map(btnName).join(' + ');
+
+export const input = {
+  mx: 0, my: 0, lx: 0, ly: 0, act: {}, touchDown: {}, tmx: 0, tmy: 0, tlx: 0, tly: 0, keys: new Set(), padBtns: new Set(), padId: '', pad: null, last: 'touch', capture: null, menuNav: null, rawAx: [], holdT: {}, queue: [], enabled: true, onDevice: null,
+  init() { for (const k in ACTIONS) this.act[k] = { down: false, press: false, rel: false, t: 0 }; addEventListener('keydown', e => { if (e.repeat) return; const c = 'k:' + e.code; if (this.capture && this.capture.kind === 'k') { e.preventDefault(); const f = this.capture.fn; this.capture = null; f([c]); return; } this.keys.add(c); this.dev('key'); if (/Arrow|Space|Tab/.test(e.code)) e.preventDefault(); if (this.keyNav) this.keyNav(e.code); }); addEventListener('keyup', e => this.keys.delete('k:' + e.code)); addEventListener('blur', () => this.keys.clear()); addEventListener('touchstart', () => this.dev('touch'), { capture: true, passive: true }); addEventListener('gamepadconnected', e => { this.padId = e.gamepad.id; this.dev('pad'); this.onPad && this.onPad(e.gamepad.id); }); },
+  dev(d) { if (this.last !== d) { this.last = d; this.onDevice && this.onDevice(d); } },
+  getPad() { let g = null; try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.connected && (!g || p.timestamp > g.timestamp)) g = p; } catch (e) { } return g; },
+  poll() { const g = this.getPad(), B = this.padBtns; B.clear(); this.pad = g; if (!g) return; this.padId = g.id; g.buttons.forEach((b, i) => { if (b.pressed || b.value > .45) B.add('b' + i); }); const std = g.mapping === 'standard', use = S.pad.ax; this.rawAx = [...g.axes]; if (!std) g.axes.forEach((v, i) => { if (use.includes(i)) return; if (Math.abs(v) > 1.05) return; if (v > .55) B.add('a' + i + '+'); if (v < -.55 && this.axRest && Math.abs(this.axRest[i]) < .3) B.add('a' + i + '-'); }); if (!this.axRest) this.axRest = [...g.axes]; },
+  update(dt) {
+    this.poll(); const sets = {}; const on = k => { sets[k] = true; }; const g = this.pad, B = this.padBtns;
+    if (this.capture && this.capture.kind === 'p') { const C = this.capture; if (B.size && C.armed) { for (const b of B) C.got.add(b); C.t = 0; } if (!B.size) { if (C.armed && C.got.size) { this.capture = null; this.eat = true; C.fn([...C.got].slice(-2)); } C.armed = true; } return this.clear(); }
+    if (this.eat) { if (!B.size) this.eat = false; else return this.clear(); }
+    // mando y teclado: las combinaciones tapan a los botones sueltos
+    for (const [src, list] of [[B, S.pad.binds], [this.keys, S.keys.binds]]) { if (!src.size && src === this.keys) { for (const b of list) if (this.holdT[b.id]) this.relHold(b); continue; } const used = new Set(), act = list.filter(b => b.act && b.btns.every(c => src.has(c))).sort((a, b) => b.btns.length - a.btns.length); const live = new Set(); for (const b of act) { if (b.btns.length > 1) { b.btns.slice(1).forEach(c => used.add(c)); } else if (used.has(b.btns[0])) continue; live.add(b.id); if (b.hold) { const t = this.holdT[b.id] = (this.holdT[b.id] || 0) + dt; if (t > .30) on(b.hold); } else on(b.act); } for (const b of list) if (b.hold && this.holdT[b.id] && !live.has(b.id)) this.relHold(b); }
+    if (B.size) this.dev('pad');
+    let mx = 0, my = 0, lx = 0, ly = 0; if (g) { const A = S.pad.ax, d = S.pad.dead, f = (x, y) => { const l = Math.hypot(x, y); if (l < d) return [0, 0]; const k = Math.min(1, (l - d) / (.95 - d)) / l; return [x * k, y * k]; }; let a = f(g.axes[A[0]] || 0, g.axes[A[1]] || 0), b = f(g.axes[A[2]] || 0, g.axes[A[3]] || 0); if (S.pad.swap) [a, b] = [b, a]; mx = a[0]; my = -a[1]; lx = b[0] * Math.abs(b[0]) * 2.9; ly = b[1] * Math.abs(b[1]) * 2.1; if (mx || my || lx || ly) this.dev('pad'); }
+    const K = this.keys, kx = (K.has('k:KeyD') ? 1 : 0) - (K.has('k:KeyA') ? 1 : 0), ky = (K.has('k:KeyW') ? 1 : 0) - (K.has('k:KeyS') ? 1 : 0); if (kx || ky) { const l = Math.hypot(kx, ky); mx = kx / l; my = ky / l; } lx += ((K.has('k:ArrowRight') ? 1 : 0) - (K.has('k:ArrowLeft') ? 1 : 0)) * 2.2; ly += ((K.has('k:ArrowDown') ? 1 : 0) - (K.has('k:ArrowUp') ? 1 : 0)) * 1.5;
+    if (this.tmx || this.tmy) { mx = this.tmx; my = this.tmy; } const G = S.gen; this.mx = mx; this.my = my; this.lx = (lx * dt + this.tlx) * G.sx * (G.ix ? -1 : 1); this.ly = (ly * dt + this.tly) * G.sy * (G.iy ? -1 : 1); this.tlx = this.tly = 0;
+    for (const k in this.touchDown) if (this.touchDown[k] > 0) on(k); for (const q of this.queue) on(q); this.queue.length = 0;
+    for (const k in this.act) { const a = this.act[k], d = !!sets[k]; a.press = d && !a.down; a.rel = !d && a.down; a.t = d ? (a.press ? 0 : a.t + dt) : a.t; a.down = d; }
+  },
+  relHold(b) { if (this.holdT[b.id] <= .30) this.queue.push(b.act); delete this.holdT[b.id]; },
+  clear() { this.mx = this.my = this.lx = this.ly = 0; for (const k in this.act) { const a = this.act[k]; a.press = a.rel = false; a.down = false; } },
+  release() { this.touchDown = {}; this.tmx = this.tmy = this.tlx = this.tly = 0; this.queue.length = 0; this.clear(); },
+  rumble(a, ms) { const v = S.pad.vib; if (this.last === 'pad' && this.pad && v > 0) { const h = this.pad.vibrationActuator; try { if (h && h.playEffect) h.playEffect('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, a * v), weakMagnitude: Math.min(1, a * v * .7) }).catch(() => { }); } catch (e) { } } else if (this.last === 'touch' && S.touch.vib && navigator.vibrate) { try { navigator.vibrate(Math.min(60, ms * a * .4)); } catch (e) { } } }
+};
